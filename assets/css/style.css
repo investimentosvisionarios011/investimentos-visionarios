@@ -121,7 +121,9 @@ h1,h2,h3,h4,h5{
 
     font-weight:500;
 
-    margin-left:18px;
+    margin-left:clamp(8px, 1vw, 14px);
+
+    white-space:nowrap;
 
 }
 
@@ -1989,4 +1991,16 @@ VARIAÇÃO DAS COTAÇÕES
         padding: 25px 20px;
     }
 
+}
+
+/* Alinhamento dos itens do menu principal */
+@media (min-width: 992px) {
+    .navbar-nav {
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .navbar-nav .nav-item {
+        flex: 0 0 auto;
+    }
 }

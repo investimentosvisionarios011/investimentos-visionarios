@@ -202,16 +202,21 @@ const cdi =
     );
 
 
-if (
-    indicadorCdi &&
-    Number.isFinite(cdi)
-) {
 
-    indicadorCdi.textContent =
-        cdi
-            .toFixed(2)
-            .replace(".", ",")
-        + "%";
+const tickerCdi = document.getElementById("cdi");
+
+if (Number.isFinite(cdi)) {
+
+    const cdiFormatado =
+        cdi.toFixed(2).replace(".", ",") + "%";
+
+    if (indicadorCdi) {
+        indicadorCdi.textContent = cdiFormatado;
+    }
+
+    if (tickerCdi) {
+        tickerCdi.textContent = cdiFormatado;
+    }
 
 }
 

@@ -14,6 +14,41 @@ const PORT = process.env.PORT || 3000;
 
 
 // ==========================================
+// CONSULTA AO BANCO CENTRAL - CONTROLE DE CACHE
+// ==========================================
+
+async function fetchBancoCentral(url) {
+
+    const separador = url.includes("?") ? "&" : "?";
+
+    const urlSemCache =
+        `${url}${separador}_iv=${Date.now()}`;
+
+    const resposta = await fetch(urlSemCache, {
+        headers: {
+            "Accept": "application/json",
+            "Cache-Control": "no-cache, no-store, max-age=0",
+            "Pragma": "no-cache"
+        }
+    });
+
+    if (resposta.status === 304) {
+        throw new Error(
+            "Banco Central retornou HTTP 304 mesmo após tentativa sem cache."
+        );
+    }
+
+    if (!resposta.ok) {
+        throw new Error(
+            `Erro ao consultar Banco Central: HTTP ${resposta.status}`
+        );
+    }
+
+    return resposta;
+}
+
+
+// ==========================================
 // CONFIGURAÇÕES
 // ==========================================
 
@@ -948,15 +983,16 @@ app.get("/api/indicadores", async (req, res) => {
             respostaCdi,
             respostaIpca,
             respostaIgpm
+
         ] = await Promise.all([
 
-            fetch(urlSelic),
+            fetchBancoCentral(urlSelic),
 
-            fetch(urlCdi),
+            fetchBancoCentral(urlCdi),
 
-            fetch(urlIpca),
+            fetchBancoCentral(urlIpca),
 
-            fetch(urlIgpm)
+            fetchBancoCentral(urlIgpm)
 
         ]);
 
@@ -1489,11 +1525,12 @@ app.get("/api/indicadores/historico", async (req, res) => {
         const [
             respostaSelic,
             respostaIpca
+
         ] = await Promise.all([
 
-            fetch(urlSelic),
+            fetchBancoCentral(urlSelic),
 
-            fetch(urlIpca)
+            fetchBancoCentral(urlIpca)
 
         ]);
 
