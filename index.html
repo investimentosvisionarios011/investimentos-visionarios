@@ -2089,6 +2089,34 @@
 
                             </div>
 
+                            <div class="form-check mb-3">
+
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    id="newsletterConsentimento"
+                                    name="consentimento"
+                                    value="true"
+                                    required
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="newsletterConsentimento"
+                                >
+                                    Quero receber conteúdos, novidades e
+                                    comunicações do Investimentos Visionários
+                                    por e-mail. Li a
+                                    <a
+                                        href="legal/politica-de-privacidade.html"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Política de Privacidade
+                                    </a>.
+                                </label>
+
+                            </div>
 
                             <button
                                 type="submit"
@@ -2456,7 +2484,7 @@
 
             <!-- LOGO -->
 
-            <div class="col-lg-4">
+            <div class="col-lg-3">
 
                 <img
                     src="assets/img/logo.png"
@@ -2477,7 +2505,7 @@
 
             <!-- CALCULADORAS -->
 
-            <div class="col-lg-4">
+            <div class="col-lg-3">
 
                 <h5>
                     Calculadoras
@@ -2623,17 +2651,14 @@
 
             <!-- CONTATO -->
 
-            <div class="col-lg-4">
+            <div class="col-lg-3">
 
                 <h5>
                     Contato
                 </h5>
 
-
                 <p class="mb-2">
-
                     <i class="bi bi-whatsapp text-success me-2"></i>
-
                     <a
                         href="https://wa.me/5511970256673"
                         target="_blank"
@@ -2642,28 +2667,11 @@
                     >
                         (11) 97025-6673
                     </a>
-
-                </p>
-
-
-                <p class="mb-2">
-
-                    <i class="bi bi-envelope text-success me-2"></i>
-
-                    <a
-                        href="mailto:contato@investimentosvisionarios.com.br"
-                        class="text-decoration-none text-light"
-                    >
-                        contato@investimentosvisionarios.com.br
-                    </a>
-
                 </p>
 
 
                 <p class="mb-0">
-
                     <i class="bi bi-instagram text-success me-2"></i>
-
                     <a
                         href="https://www.instagram.com/investimentosvisionarios/"
                         target="_blank"
@@ -2672,9 +2680,41 @@
                     >
                         @investimentosvisionarios
                     </a>
-
                 </p>
 
+                                <p class="mb-2">
+                    <i class="bi bi-envelope text-success me-2"></i>
+                    <a
+                        href="mailto:contato@investimentosvisionarios.com.br"
+                        class="text-decoration-none text-light"
+                    >
+                        contato@investimentosvisionarios.com.br
+                    </a>
+                </p>
+
+            </div>
+
+
+            <!-- INFORMAÇÕES LEGAIS -->
+
+            <div class="col-lg-3">
+
+                <h5>
+                    Informações Legais
+                </h5>
+
+                <ul class="list-unstyled">
+
+                    <li class="mb-2">
+                        <a
+                            href="legal/politica-de-privacidade.html"
+                            class="text-light text-decoration-none"
+                        >
+                            Política de Privacidade
+                        </a>
+                    </li>
+
+                </ul>
 
             </div>
 
@@ -2780,6 +2820,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     .value
                     .trim();
 
+                    const consentimento =
+    document
+        .getElementById("newsletterConsentimento")
+        .checked;
 
             const botao =
                 formulario.querySelector(
@@ -2823,13 +2867,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                             },
 
-                            body: JSON.stringify({
+body: JSON.stringify({
 
-                                nome: nome,
+    nome: nome,
 
-                                email: email
+    email: email,
 
-                            })
+    consentimento: consentimento
+
+})
 
                         }
                     );

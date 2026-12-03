@@ -2001,6 +2001,8 @@ app.post("/api/newsletter", async (req, res) => {
                 .trim()
                 .toLowerCase();
 
+        const consentimento =
+            req.body?.consentimento === true;
 
         // ==========================================
         // VALIDAR DADOS
@@ -2038,6 +2040,46 @@ app.post("/api/newsletter", async (req, res) => {
         }
 
 
+        if (!consentimento) {
+
+            return res.status(400).json({
+
+                sucesso: false,
+
+                mensagem:
+                    "É necessário autorizar o recebimento da newsletter."
+
+            });
+
+        }
+
+                // ==========================================
+        // REGISTRAR CONSENTIMENTO
+        // ==========================================
+       
+const dataHoraConsentimento = new Date();
+
+const dataConsentimento = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+}).format(dataHoraConsentimento);
+
+const dataHoraCompleta = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+}).format(dataHoraConsentimento) + "-03:00";
+
+const origemConsentimento =
+    "SITE - FORMULARIO NEWSLETTER";
+
         // ==========================================
         // VALIDAR CHAVE BREVO
         // ==========================================
@@ -2069,6 +2111,68 @@ app.post("/api/newsletter", async (req, res) => {
         // LISTA NEWSLETTER - ID 3
         // ==========================================
 
+        // ==========================================
+        // VERIFICAR STATUS DO CONTATO NA BREVO
+        // ==========================================
+
+        const consultaContato = await fetch(
+            `https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`,
+            {
+                method: "GET",
+
+                headers: {
+                    "accept": "application/json",
+                    "api-key": brevoApiKey
+                }
+            }
+        );
+
+
+        if (consultaContato.ok) {
+
+            const contatoExistente =
+                await consultaContato.json();
+
+
+            const bloqueado =
+                contatoExistente.emailBlacklisted === true;
+
+            const cancelouNewsletter =
+                contatoExistente.listUnsubscribed?.includes(3);
+
+
+            if (bloqueado || cancelouNewsletter) {
+
+                return res.status(409).json({
+
+                    sucesso: false,
+
+                    mensagem:
+                        "Este e-mail possui um bloqueio ou cancelamento anterior. Entre em contato para solicitar uma nova inscrição."
+
+                });
+
+            }
+
+        } else if (consultaContato.status !== 404) {
+
+            console.error(
+                "Erro ao consultar contato na Brevo:",
+                consultaContato.status,
+                await consultaContato.text()
+            );
+
+            return res.status(502).json({
+
+                sucesso: false,
+
+                mensagem:
+                    "Não foi possível verificar o cadastro. Tente novamente mais tarde."
+
+            });
+
+        }
+
         const respostaBrevo =
             await fetch(
                 "https://api.brevo.com/v3/contacts",
@@ -2093,11 +2197,19 @@ app.post("/api/newsletter", async (req, res) => {
 
                         email: email,
 
-                        attributes: {
+attributes: {
 
-                            FIRSTNAME: nome
+    FIRSTNAME: nome,
 
-                        },
+    CONSENTIMENTO_NEWSLETTER: true,
+
+    DATA_CONSENTIMENTO: dataConsentimento,
+
+    DATA_HORA_CONSENTIMENTO: dataHoraCompleta,
+
+    ORIGEM_CONSENTIMENTO: origemConsentimento
+
+},
 
                         listIds: [3],
 
